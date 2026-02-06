@@ -1,0 +1,64 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Design tokens */
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f8f9fa;
+  --color-bg-sidebar: #fafbfc;
+  --color-border: #e1e4e8;
+  --color-border-light: #eaecef;
+  --color-text: #24292e;
+  --color-text-muted: #586069;
+  --color-text-light: #6a737d;
+  --color-primary: #0366d6;
+  --color-primary-hover: #0256c2;
+  --color-primary-light: #e8f0fe;
+  --color-backlog: #f0f0f0;
+  --color-todo: #e3f2fd;
+  --color-progress: #fff8e1;
+  --color-done: #e8f5e9;
+  --color-priority-high: #d32f2f;
+  --color-priority-medium: #f9a825;
+  --color-priority-low: #388e3c;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --sidebar-width: 260px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+}
+
+input {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
