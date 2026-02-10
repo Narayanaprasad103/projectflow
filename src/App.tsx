@@ -1,105 +1,59 @@
-import type { ReactNode } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import { Login } from './pages/Login';
 import { Signup } from './pages/Signup';
-import { Board } from './pages/Board';
 import { Projects } from './pages/Projects';
 import { ProjectDashboard } from './pages/ProjectDashboard';
+import { Board } from './pages/Board';
 import { TaskDetail } from './pages/TaskDetail';
-import './App.css';
+import { Profile } from './pages/Profile';
 
-function ProtectedRoute({ children }: { children: ReactNode }) {
+function ProtectedRoutes() {
   const { isAuthenticated } = useAuth();
+
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
-  return <>{children}</>;
+
+  return (
+    <DataProvider>
+      <Routes>
+        <Route path="/" element={<Projects />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/projects/:projectId" element={<ProjectDashboard />} />
+        <Route path="/projects/:projectId/tasks" element={<Board />} />
+        <Route path="/projects/:projectId/tasks/:taskId" element={<TaskDetail />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </DataProvider>
+  );
 }
 
-function PublicRoute({ children }: { children: ReactNode }) {
+function PublicRoutes() {
   const { isAuthenticated } = useAuth();
-  if (isAuthenticated) {
-    return <Navigate to="/" replace />;
-  }
-  return <>{children}</>;
-}
 
-function AppRoutes() {
   return (
     <Routes>
       <Route
         path="/login"
-        element={
-          <PublicRoute>
-            <Login />
-          </PublicRoute>
-        }
+        element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
       />
       <Route
         path="/signup"
-        element={
-          <PublicRoute>
-            <Signup />
-          </PublicRoute>
-        }
+        element={isAuthenticated ? <Navigate to="/" replace /> : <Signup />}
       />
-      <Route
-        path="/"
-        element={<Navigate to="/projects" replace />}
-      />
-      <Route
-        path="/projects"
-        element={
-          <ProtectedRoute>
-            <DataProvider>
-              <Projects />
-            </DataProvider>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/projects/:projectId"
-        element={
-          <ProtectedRoute>
-            <DataProvider>
-              <ProjectDashboard />
-            </DataProvider>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/projects/:projectId/tasks"
-        element={
-          <ProtectedRoute>
-            <DataProvider>
-              <Board />
-            </DataProvider>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/projects/:projectId/tasks/:taskId"
-        element={
-          <ProtectedRoute>
-            <DataProvider>
-              <TaskDetail />
-            </DataProvider>
-          </ProtectedRoute>
-        }
-      />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<ProtectedRoutes />} />
     </Routes>
   );
 }
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <PublicRoutes />
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

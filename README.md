@@ -1,73 +1,72 @@
-# React + TypeScript + Vite
+# ProjectFlow
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend: React + Vite  
+Backend: Express  
+Database layer: Prisma (SQLite)
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+1. Install dependencies:
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+2. Create `.env` from `.env.example` (if not present) and keep:
+```env
+VITE_API_URL=http://localhost:4000
+PORT=4000
+DATABASE_URL="file:./dev.db"
 ```
+
+3. Generate Prisma client:
+```bash
+npm run prisma:generate
+```
+
+Note: the API bootstraps the `Task` table on startup for this Phase 1 baseline.
+
+## Run
+
+Start frontend + API together:
+```bash
+npm run dev
+```
+
+If needed, run only one side:
+```bash
+npm run dev:api
+npm run dev:web
+```
+
+## API Endpoints (Phase 2)
+
+- `GET /health`
+- `GET /tasks`
+- `GET /tasks?status=TODO|IN_PROGRESS|DONE`
+- `GET /tasks/:id` (`:id` must be a CUID)
+- `POST /tasks` with JSON body:
+```json
+{
+  "title": "Task title",
+  "description": "Optional description"
+}
+```
+- `PATCH /tasks/:id` with any of:
+```json
+{
+  "title": "Updated title",
+  "description": "Updated description or null",
+  "status": "IN_PROGRESS"
+}
+```
+- `DELETE /tasks/:id`
+
+Validation is enforced with Zod on task params, query, and request bodies.
+
+## Recommended Progression
+
+1. Phase 1: Express + Prisma
+2. Phase 2: Add validation (Zod)
+3. Phase 3: Add auth (JWT)
+4. Phase 4: Add testing
+5. Phase 5 (Optional): migrate to NestJS

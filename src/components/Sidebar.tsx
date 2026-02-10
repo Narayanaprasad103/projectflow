@@ -111,9 +111,15 @@ export function Sidebar({ selectedProjectId, onSelectProject, isCollapsed, onTog
       </div>
       <div className="sidebar-user">
         <div className="user-header">
-          <div className="avatar" aria-hidden>
+          <button
+            type="button"
+            className="avatar avatar-button"
+            aria-label="Open profile page"
+            title="Open Profile"
+            onClick={() => navigate('/profile')}
+          >
             {user?.avatarLetter ?? '?'}
-          </div>
+          </button>
           <div className="user-meta">
             <p className="user-name">{user?.name ?? 'User'}</p>
             <p className="user-email">{user?.email ?? ''}</p>

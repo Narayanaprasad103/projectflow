@@ -6,6 +6,7 @@ interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  updateProfile: (updates: Partial<Pick<User, 'name' | 'email' | 'avatarLetter'>>) => void;
   logout: () => void;
   isAuthenticated: boolean;
 }
@@ -38,6 +39,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
   }, []);
 
+  const updateProfile = useCallback((updates: Partial<Pick<User, 'name' | 'email' | 'avatarLetter'>>) => {
+    setUser((prevUser) => {
+      if (!prevUser) return prevUser;
+      const nextUser = { ...prevUser, ...updates };
+      sessionStorage.setItem('projectflow-user', JSON.stringify(nextUser));
+      return nextUser;
+    });
+  }, []);
+
   const logout = useCallback(() => {
     setUser(null);
     sessionStorage.removeItem('projectflow-token');
@@ -50,6 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         login,
         register,
+        updateProfile,
         logout,
         isAuthenticated: !!user,
       }}

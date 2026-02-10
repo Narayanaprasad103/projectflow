@@ -69,7 +69,7 @@
   border: none;
   border-radius: 0;
   position: absolute;
-  right: -14px;
+  right: -58px;
   top: 50%;
   transform: translateY(-50%);
   padding: 0;
@@ -89,7 +89,6 @@
 }
 
 .sidebar-user {
-  margin-top: auto;
   margin-bottom: 18px;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--color-border-light);
@@ -118,6 +117,16 @@
   align-items: center;
   justify-content: center;
   margin-bottom: 0;
+}
+
+.avatar-button {
+  border: none;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.avatar-button:hover {
+  filter: brightness(0.92);
 }
 
 .user-name {
