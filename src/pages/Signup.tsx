@@ -1,12 +1,15 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Logo } from '../components/Logo';
 import './Signup.css';
 
 export function Signup() {
+  const [searchParams] = useSearchParams();
+  const invitedEmail = useMemo(() => searchParams.get('email')?.trim() ?? '', [searchParams]);
+  const inviteToken = useMemo(() => searchParams.get('invite')?.trim() ?? '', [searchParams]);
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(invitedEmail);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
@@ -25,7 +28,7 @@ export function Signup() {
 
     setIsSubmitting(true);
     try {
-      await register(name, email, password);
+      await register(name, email, password, inviteToken || undefined);
       navigate('/');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Sign up failed.';
@@ -75,8 +78,12 @@ export function Signup() {
                 onChange={(e) => setEmail(e.target.value)}
                 className="signup-input"
                 required
+                readOnly={!!invitedEmail}
               />
             </div>
+            {invitedEmail && (
+              <p className="signup-disclaimer">This email was prefilled from your invite link.</p>
+            )}
 
             <label className="signup-label">Password</label>
             <div className="signup-input-wrap">

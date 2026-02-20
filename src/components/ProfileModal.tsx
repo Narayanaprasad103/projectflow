@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { User } from '../data/mockData';
+import { ModalPortal } from './ModalPortal';
 import './Modal.css';
 
 interface ProfileModalProps {
@@ -30,8 +31,9 @@ export function ProfileModal({ user, onClose, onSave }: ProfileModalProps) {
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="profile-title">
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+    <ModalPortal>
+      <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="profile-title">
+        <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h2 id="profile-title" className="modal-title">Edit Profile</h2>
           <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
@@ -77,7 +79,8 @@ export function ProfileModal({ user, onClose, onSave }: ProfileModalProps) {
             </button>
           </div>
         </form>
+        </div>
       </div>
-    </div>
+    </ModalPortal>
   );
 }

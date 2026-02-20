@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import type { Task, Priority } from '../data/mockData';
-import { users } from '../data/mockData';
+import type { User } from '../data/mockData';
 import './TaskCard.css';
 
 interface TaskCardProps {
   task: Task;
+  users: User[];
   isDragging?: boolean;
   onClick?: (task: Task) => void;
 }
@@ -15,7 +16,7 @@ const priorityColors: Record<Priority, string> = {
   low: 'var(--color-priority-low)',
 };
 
-export function TaskCard({ task, isDragging = false, onClick }: TaskCardProps) {
+export function TaskCard({ task, users, isDragging = false, onClick }: TaskCardProps) {
   const assignee = task.assigneeId ? users.find((u) => u.id === task.assigneeId) : null;
   const isOverdue = task.dueDate === 'Feb 1'; // Could derive from actual date
   const cardRef = useRef<HTMLElement>(null);

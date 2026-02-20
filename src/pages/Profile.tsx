@@ -15,6 +15,7 @@ export function Profile() {
   const [name, setName] = useState(user?.name ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
   const [avatarLetter, setAvatarLetter] = useState(user?.avatarLetter ?? '');
+  const [saveError, setSaveError] = useState('');
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [boardHints, setBoardHints] = useState(true);
 
@@ -70,17 +71,22 @@ export function Profile() {
     navigate('/login');
   };
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaveError('');
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
     const normalizedLetter = (avatarLetter.trim().charAt(0) || trimmedName.charAt(0) || 'U').toUpperCase();
     if (!trimmedName || !trimmedEmail) return;
-    updateProfile({
-      name: trimmedName,
-      email: trimmedEmail,
-      avatarLetter: normalizedLetter,
-    });
+    try {
+      await updateProfile({
+        name: trimmedName,
+        email: trimmedEmail,
+        avatarLetter: normalizedLetter,
+      });
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Failed to update profile');
+    }
   };
 
   const renderSection = () => {
@@ -108,6 +114,7 @@ export function Profile() {
               <div className="profile-actions">
                 <button type="submit" className="btn-primary">Save Profile</button>
               </div>
+              {saveError && <p className="task-empty">{saveError}</p>}
             </form>
           </section>
         );

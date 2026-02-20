@@ -8,6 +8,13 @@ export function Projects() {
   const { projects } = useData();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const [showOnboarding, setShowOnboarding] = useState(() => {
+    try {
+      return localStorage.getItem('projectflow-onboarding-seen') !== '1';
+    } catch {
+      return true;
+    }
+  });
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -20,6 +27,28 @@ export function Projects() {
   return (
     <Layout selectedProjectId="" onSelectProject={(id) => navigate(`/projects/${id}`)}>
       <div className="projects-page">
+        {showOnboarding && (
+          <div className="projects-onboarding">
+            <div>
+              <h2>Welcome to ProjectFlow</h2>
+              <p>Create projects, track tasks, and collaborate with your team.</p>
+            </div>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => {
+                setShowOnboarding(false);
+                try {
+                  localStorage.setItem('projectflow-onboarding-seen', '1');
+                } catch {
+                  // ignore
+                }
+              }}
+            >
+              Got it
+            </button>
+          </div>
+        )}
         <header className="projects-hero">
           <div>
             <h1>Planning Projects</h1>

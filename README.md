@@ -4,6 +4,10 @@ Frontend: React + Vite
 Backend: Express  
 Database layer: Prisma (SQLite)
 
+## Deployment
+
+See `DEPLOYMENT.md` for production setup on Render (API + persistent SQLite disk) and Vercel (frontend).
+
 ## Setup
 
 1. Install dependencies:

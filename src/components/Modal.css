@@ -5,8 +5,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 2147483000;
   padding: 24px;
+  isolation: isolate;
 }
 
 .modal-card {
@@ -17,6 +18,8 @@
   max-width: 420px;
   max-height: 90vh;
   overflow-y: auto;
+  position: relative;
+  z-index: 1;
 }
 
 .modal-card-wide {
@@ -150,6 +153,89 @@
   color: var(--color-text-light);
 }
 
+.team-access-block {
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+  padding: 12px;
+  background: #fafbfc;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-subtitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.invite-inline-row {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr auto;
+  gap: 8px;
+}
+
+.invite-role-select {
+  min-width: 118px;
+}
+
+.inline-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.inline-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-priority-high);
+}
+
+.invite-draft-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.invite-draft-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.invite-role-badge {
+  margin-left: auto;
+  border: 1px solid #ccebd7;
+  background: #e9f7ef;
+  color: #1d7a37;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.invite-remove {
+  border: none;
+  border-radius: 6px;
+  background: #fff1f1;
+  color: #b42318;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.invite-remove:hover {
+  background: #fde8e8;
+}
+
 .modal-textarea {
   resize: vertical;
   min-height: 72px;
@@ -252,4 +338,10 @@
 
 .btn-danger:hover {
   filter: brightness(0.95);
+}
+
+@media (max-width: 720px) {
+  .invite-inline-row {
+    grid-template-columns: 1fr;
+  }
 }

@@ -1,6 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
+import { FeedbackProvider } from './context/FeedbackContext';
+import { AppErrorBoundary } from './components/AppErrorBoundary';
+import { DataStatusBanner } from './components/DataStatusBanner';
+import { HomeButton } from './components/HomeButton';
 import { Login } from './pages/Login';
 import { Signup } from './pages/Signup';
 import { Projects } from './pages/Projects';
@@ -8,6 +12,7 @@ import { ProjectDashboard } from './pages/ProjectDashboard';
 import { Board } from './pages/Board';
 import { TaskDetail } from './pages/TaskDetail';
 import { Profile } from './pages/Profile';
+import { Help } from './pages/Help';
 
 function ProtectedRoutes() {
   const { isAuthenticated } = useAuth();
@@ -18,9 +23,11 @@ function ProtectedRoutes() {
 
   return (
     <DataProvider>
+      <DataStatusBanner />
       <Routes>
         <Route path="/" element={<Projects />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/help" element={<Help />} />
         <Route path="/projects/:projectId" element={<ProjectDashboard />} />
         <Route path="/projects/:projectId/tasks" element={<Board />} />
         <Route path="/projects/:projectId/tasks/:taskId" element={<TaskDetail />} />
@@ -50,10 +57,15 @@ function PublicRoutes() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <PublicRoutes />
-      </BrowserRouter>
-    </AuthProvider>
+    <AppErrorBoundary>
+      <FeedbackProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <HomeButton />
+            <PublicRoutes />
+          </BrowserRouter>
+        </AuthProvider>
+      </FeedbackProvider>
+    </AppErrorBoundary>
   );
 }

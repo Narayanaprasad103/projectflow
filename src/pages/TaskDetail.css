@@ -269,14 +269,68 @@
 
 .worklog-row {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: 160px 1fr;
   gap: 10px;
+}
+
+.worklog-hours-input {
+  text-align: center;
+}
+
+.worklog-quick-hours {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.worklog-chip {
+  border: 1px solid var(--color-border-light);
+  background: #ffffff;
+  color: var(--color-text);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.worklog-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .activity-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.activity-inline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.activity-inline-item {
+  border: 1px solid var(--color-border-light);
+  border-radius: 10px;
+  padding: 10px;
+  background: #ffffff;
+}
+
+.activity-inline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.activity-inline-head span {
+  color: var(--color-text-muted);
+}
+
+.activity-inline-item p {
+  margin: 6px 0 0;
+  font-size: 13px;
 }
 
 .activity-item {

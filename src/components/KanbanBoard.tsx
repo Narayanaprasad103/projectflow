@@ -12,7 +12,7 @@ interface KanbanBoardProps {
 }
 
 export function KanbanBoard({ tasks, projectId, onTaskClick }: KanbanBoardProps) {
-  const { updateTask } = useData();
+  const { users, updateTask } = useData();
   const [dragOverColumn, setDragOverColumn] = useState<TaskStatus | null>(null);
 
   const projectTasks = tasks.filter((t) => t.projectId === projectId);
@@ -64,7 +64,7 @@ export function KanbanBoard({ tasks, projectId, onTaskClick }: KanbanBoardProps)
             </div>
             <div className="kanban-column-cards">
               {columnTasks.map((task) => (
-                <TaskCard key={task.id} task={task} onClick={onTaskClick} />
+                <TaskCard key={task.id} task={task} users={users} onClick={onTaskClick} />
               ))}
               {isDragOver && (
                 <div className="drop-indicator" />

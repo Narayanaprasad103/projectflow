@@ -5,6 +5,27 @@
   gap: 24px;
 }
 
+.projects-onboarding {
+  border: 1px solid #cfe0ff;
+  border-radius: 12px;
+  background: #eef4ff;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.projects-onboarding h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.projects-onboarding p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
 .projects-hero {
   display: flex;
   align-items: center;
@@ -115,5 +136,10 @@
 
   .projects-search {
     width: 100%;
+  }
+
+  .projects-onboarding {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

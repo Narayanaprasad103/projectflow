@@ -1,20 +1,40 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
-import { users } from '../data/mockData';
+import { useFeedback } from '../context/FeedbackContext';
 import type { Priority, TaskStatus, Subtask, TaskAttachment, TaskActivity, ActivityType } from '../data/mockData';
 import './TaskDetail.css';
 
 const priorities: Priority[] = ['low', 'medium', 'high'];
 const statuses: TaskStatus[] = ['backlog', 'todo', 'in_progress', 'done'];
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const QUICK_HOURS = ['0.5', '1', '2', '4', '8'];
+
+function toDateInputValue(value?: string) {
+  if (!value) return '';
+  const raw = value.trim();
+  if (!raw) return '';
+
+  const parsed = new Date(raw);
+  if (!Number.isNaN(parsed.getTime())) {
+    return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+  }
+
+  const withYear = new Date(`${raw} ${new Date().getFullYear()}`);
+  if (!Number.isNaN(withYear.getTime())) {
+    return `${withYear.getFullYear()}-${String(withYear.getMonth() + 1).padStart(2, '0')}-${String(withYear.getDate()).padStart(2, '0')}`;
+  }
+
+  return '';
+}
 
 export function TaskDetail() {
   const { projectId, taskId } = useParams();
   const navigate = useNavigate();
-  const { projects, tasks, updateTask, deleteTask, addSubtask, updateSubtask, deleteSubtask, addAttachment, deleteAttachment, addActivity } = useData();
+  const { users, projects, tasks, updateTask, deleteTask, addSubtask, updateSubtask, deleteSubtask, addAttachment, deleteAttachment, addActivity } = useData();
+  const { pushToast } = useFeedback();
 
   const task = tasks.find((t) => t.id === taskId);
   const project = projects.find((p) => p.id === (projectId ?? task?.projectId));
@@ -25,8 +45,8 @@ export function TaskDetail() {
   const [status, setStatus] = useState<TaskStatus>(task?.status ?? 'todo');
   const [priority, setPriority] = useState<Priority>(task?.priority ?? 'medium');
   const [assigneeId, setAssigneeId] = useState(task?.assigneeId ?? '');
-  const [startDate, setStartDate] = useState(task?.startDate ?? '');
-  const [dueDate, setDueDate] = useState(task?.dueDate ?? '');
+  const [startDate, setStartDate] = useState(toDateInputValue(task?.startDate));
+  const [dueDate, setDueDate] = useState(toDateInputValue(task?.dueDate));
   const [subtasks, setSubtasks] = useState<Subtask[]>(task?.subtasks ?? []);
   const [attachments, setAttachments] = useState<TaskAttachment[]>(task?.attachments ?? []);
   const [activity, setActivity] = useState<TaskActivity[]>(task?.activity ?? []);
@@ -35,9 +55,11 @@ export function TaskDetail() {
   const [comment, setComment] = useState('');
   const [workLogNote, setWorkLogNote] = useState('');
   const [workLogHours, setWorkLogHours] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeletingTask, setIsDeletingTask] = useState(false);
 
   const { user: currentUser } = useAuth();
-  const safeUser = currentUser ?? users[0];
+  const safeUser = currentUser ?? users[0] ?? { id: 'system', name: 'System', email: '', avatarLetter: 'S' };
   const assignee = useMemo(() => users.find((u) => u.id === assigneeId), [assigneeId]);
 
   if (!task || !project) {
@@ -51,6 +73,8 @@ export function TaskDetail() {
   }
 
   const handleSave = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
     const changes: string[] = [];
     if (task.title !== title.trim()) changes.push(`Title updated`);
     if (task.description !== description.trim()) changes.push(`Summary updated`);
@@ -85,16 +109,21 @@ export function TaskDetail() {
       setActivity(nextActivity);
     }
 
-    updateTask(task.id, {
-      title: title.trim(),
-      description: description.trim(),
-      details: details.trim(),
-      status,
-      priority,
-      assigneeId: assigneeId || undefined,
-      startDate: startDate.trim() || undefined,
-      dueDate: dueDate.trim(),
-    });
+    try {
+      await updateTask(task.id, {
+        title: title.trim(),
+        description: description.trim(),
+        details: details.trim(),
+        status,
+        priority,
+        assigneeId: assigneeId || undefined,
+        startDate: startDate.trim() || undefined,
+        dueDate: dueDate.trim(),
+      });
+      pushToast({ tone: 'success', message: 'Task changes saved.' });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleAddSubtask = async () => {
@@ -108,7 +137,10 @@ export function TaskDetail() {
 
   const handleAddAttachment = async (file: File) => {
     const maxBytes = 2 * 1024 * 1024;
-    if (file.size > maxBytes) return;
+    if (file.size > maxBytes) {
+      pushToast({ tone: 'warning', message: 'Attachment is too large (max 2MB).' });
+      return;
+    }
     const created = await addAttachment(task.id, file);
     const nextAttachments = [...attachments, { ...created, dataUrl: created.url ?? created.dataUrl }];
     setAttachments(nextAttachments);
@@ -129,11 +161,13 @@ export function TaskDetail() {
 
   const handleAddWorkLog = async () => {
     const trimmed = workLogNote.trim();
-    if (!trimmed && !workLogHours.trim()) return;
+    const parsedHours = Number.parseFloat(workLogHours);
+    const hoursLabel = Number.isFinite(parsedHours) && parsedHours > 0 ? parsedHours.toString() : '';
+    if (!trimmed && !hoursLabel) return;
     const entry = await addActivity(task.id, {
       type: 'worklog',
       authorId: safeUser.id,
-      message: `${workLogHours ? `${workLogHours}h` : 'Time logged'}${trimmed ? ` · ${trimmed}` : ''}`,
+      message: `${hoursLabel ? `${hoursLabel}h` : 'Time logged'}${trimmed ? ` - ${trimmed}` : ''}`,
     });
     const next = [entry, ...activity];
     setActivity(next);
@@ -141,7 +175,9 @@ export function TaskDetail() {
     setWorkLogHours('');
   };
 
-  const filteredActivity = activity.filter((entry) => activityTab === 'all' || entry.type === activityTab);
+  const commentEntries = activity.filter((entry) => entry.type === 'comment');
+  const worklogEntries = activity.filter((entry) => entry.type === 'worklog');
+  const historyEntries = activity.filter((entry) => entry.type === 'history');
 
   return (
     <Layout
@@ -152,7 +188,7 @@ export function TaskDetail() {
         <header className="task-detail-header">
           <div>
             <button type="button" className="link-button" onClick={() => navigate(`/projects/${project.id}/tasks`)}>
-              ← Back to tasks
+              {'<- Back to tasks'}
             </button>
             <h1>{task.key}</h1>
             <p>{project.name}</p>
@@ -161,8 +197,8 @@ export function TaskDetail() {
             <button type="button" className="btn-secondary" onClick={() => navigate(`/projects/${project.id}`)}>
               Dashboard
             </button>
-            <button type="button" className="btn-primary" onClick={handleSave}>
-              Save Changes
+            <button type="button" className="btn-primary" onClick={() => void handleSave()} disabled={isSaving}>
+              {isSaving ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </header>
@@ -217,11 +253,11 @@ export function TaskDetail() {
             <div className="task-dates">
               <div>
                 <label>Start Date</label>
-                <input value={startDate} onChange={(e) => setStartDate(e.target.value)} placeholder="e.g. Feb 10" />
+                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
               </div>
               <div>
                 <label>Due Date</label>
-                <input value={dueDate} onChange={(e) => setDueDate(e.target.value)} placeholder="e.g. Feb 20" />
+                <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
               </div>
             </div>
           </section>
@@ -261,8 +297,8 @@ export function TaskDetail() {
                   <button
                     type="button"
                     className="link-button"
-                    onClick={() => {
-                      deleteSubtask(subtask.id).catch(() => {});
+                    onClick={async () => {
+                      await deleteSubtask(subtask.id);
                       setSubtasks((prev) => prev.filter((st) => st.id !== subtask.id));
                     }}
                   >
@@ -285,7 +321,7 @@ export function TaskDetail() {
                 }}
               />
               <label htmlFor="task-attachment">Upload file</label>
-              <span>PDF, DOC, images · Max 2MB</span>
+              <span>PDF, DOC, images - Max 2MB</span>
             </div>
             <ul className="attachment-list">
               {attachments.map((attachment) => (
@@ -304,8 +340,8 @@ export function TaskDetail() {
                   <button
                     type="button"
                     className="link-button"
-                    onClick={() => {
-                      deleteAttachment(attachment.id).catch(() => {});
+                    onClick={async () => {
+                      await deleteAttachment(attachment.id);
                       setAttachments((prev) => prev.filter((att) => att.id !== attachment.id));
                     }}
                   >
@@ -322,12 +358,19 @@ export function TaskDetail() {
           <button
             type="button"
             className="btn-danger"
-            onClick={() => {
-              deleteTask(task.id);
-              navigate(`/projects/${project.id}/tasks`);
+            disabled={isDeletingTask}
+            onClick={async () => {
+              if (isDeletingTask) return;
+              setIsDeletingTask(true);
+              try {
+                await deleteTask(task.id);
+                navigate(`/projects/${project.id}/tasks`);
+              } finally {
+                setIsDeletingTask(false);
+              }
             }}
           >
-            Delete Task
+            {isDeletingTask ? 'Deleting...' : 'Delete Task'}
           </button>
         </div>
 
@@ -349,7 +392,8 @@ export function TaskDetail() {
           </div>
 
           <div className="activity-inputs">
-            <div className="activity-box">
+            {(activityTab === 'all' || activityTab === 'comment') && (
+              <div className="activity-box">
               <h3>Add Comment</h3>
               <textarea
                 rows={3}
@@ -360,13 +404,34 @@ export function TaskDetail() {
               <button type="button" className="btn-secondary" onClick={handleAddComment}>
                 Post Comment
               </button>
+              <div className="activity-inline-list">
+                {commentEntries.length === 0 && <p className="activity-empty">No comments yet.</p>}
+                {commentEntries.map((entry) => {
+                  const author = users.find((u) => u.id === entry.authorId);
+                  return (
+                    <div key={entry.id} className="activity-inline-item">
+                      <div className="activity-inline-head">
+                        <strong>{author?.name ?? 'User'}</strong>
+                        <span>{new Date(entry.timestamp).toLocaleString()}</span>
+                      </div>
+                      <p>{entry.message}</p>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-            <div className="activity-box">
+            )}
+            {(activityTab === 'all' || activityTab === 'worklog') && (
+              <div className="activity-box">
               <h3>Log Work</h3>
               <div className="worklog-row">
                 <input
-                  type="text"
-                  placeholder="Hours (e.g. 2.5)"
+                  type="number"
+                  min="0"
+                  step="0.25"
+                  inputMode="decimal"
+                  className="worklog-hours-input"
+                  placeholder="Hours"
                   value={workLogHours}
                   onChange={(e) => setWorkLogHours(e.target.value)}
                 />
@@ -377,17 +442,46 @@ export function TaskDetail() {
                   onChange={(e) => setWorkLogNote(e.target.value)}
                 />
               </div>
+              <div className="worklog-quick-hours">
+                {QUICK_HOURS.map((hours) => (
+                  <button
+                    key={hours}
+                    type="button"
+                    className="worklog-chip"
+                    onClick={() => setWorkLogHours(hours)}
+                  >
+                    {hours}h
+                  </button>
+                ))}
+              </div>
               <button type="button" className="btn-secondary" onClick={handleAddWorkLog}>
                 Add Work Log
               </button>
+              <div className="activity-inline-list">
+                {worklogEntries.length === 0 && <p className="activity-empty">No work logs yet.</p>}
+                {worklogEntries.map((entry) => {
+                  const author = users.find((u) => u.id === entry.authorId);
+                  return (
+                    <div key={entry.id} className="activity-inline-item">
+                      <div className="activity-inline-head">
+                        <strong>{author?.name ?? 'User'}</strong>
+                        <span>{new Date(entry.timestamp).toLocaleString()}</span>
+                      </div>
+                      <p>{entry.message}</p>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
+            )}
           </div>
 
-          <div className="activity-list">
-            {filteredActivity.length === 0 && (
+          {(activityTab === 'all' || activityTab === 'history') && (
+            <div className="activity-list">
+            {historyEntries.length === 0 && (
               <p className="activity-empty">No activity yet.</p>
             )}
-            {filteredActivity.map((entry) => {
+            {historyEntries.map((entry) => {
               const author = users.find((u) => u.id === entry.authorId);
               return (
                 <div key={entry.id} className="activity-item">
@@ -404,8 +498,10 @@ export function TaskDetail() {
               );
             })}
           </div>
+          )}
         </section>
       </div>
     </Layout>
   );
 }
+

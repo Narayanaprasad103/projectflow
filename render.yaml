@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: projectflow-api
+    runtime: node
+    plan: starter
+    region: oregon
+    rootDir: .
+    buildCommand: npm ci && npm run prisma:generate && npm run prisma:deploy
+    startCommand: npm run start:api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        value: file:/var/data/dev.db
+      - key: APP_BASE_URL
+        sync: false
+      - key: PROJECT_INVITE_TTL_DAYS
+        value: 7
+      - key: AUTH_TOKEN_SECRET
+        generateValue: true
+      - key: GMAIL_SENDER_EMAIL
+        sync: false
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+    disk:
+      name: projectflow-db
+      mountPath: /var/data
+      sizeGB: 2

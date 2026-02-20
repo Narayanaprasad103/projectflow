@@ -1,0 +1,31 @@
+.data-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 13px;
+}
+
+.data-status-banner.loading,
+.data-status-banner.syncing {
+  background: #f5f8ff;
+  color: #0f4fb8;
+}
+
+.data-status-banner.error {
+  background: #fff5f5;
+  color: #b42318;
+  border-bottom-color: #f3d0d0;
+}
+
+.data-status-banner button {
+  border: 1px solid currentColor;
+  color: inherit;
+  background: #ffffff;
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
