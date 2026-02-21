@@ -5,7 +5,7 @@ services:
     plan: starter
     region: oregon
     rootDir: .
-    buildCommand: npm ci && npm run prisma:generate && npm run prisma:deploy
+    buildCommand: npm ci && npm run prisma:generate && npm run prisma:migrate:deploy && npm run build
     startCommand: npm run start:api
     healthCheckPath: /health
     envVars:
@@ -16,9 +16,14 @@ services:
       - key: PORT
         value: 4000
       - key: DATABASE_URL
-        value: file:/var/data/dev.db
+        fromDatabase:
+          name: projectflow-db
+          property: connectionString
       - key: APP_BASE_URL
-        sync: false
+        fromService:
+          type: web
+          name: projectflow-api
+          envVarKey: RENDER_EXTERNAL_URL
       - key: PROJECT_INVITE_TTL_DAYS
         value: 7
       - key: AUTH_TOKEN_SECRET
@@ -31,7 +36,8 @@ services:
         sync: false
       - key: GMAIL_REFRESH_TOKEN
         sync: false
-    disk:
-      name: projectflow-db
-      mountPath: /var/data
-      sizeGB: 2
+
+databases:
+  - name: projectflow-db
+    plan: starter
+    region: oregon

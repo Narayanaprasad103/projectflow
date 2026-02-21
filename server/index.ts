@@ -415,25 +415,25 @@ function deriveUniqueProjectKey(projectName: string, existingKeys: Set<string>) 
 }
 
 async function migrateLegacyTaskData() {
-  const legacyRows = await prisma.$queryRawUnsafe<
-    Array<{
-      id: string;
-      startDate: string | Date | null;
-      dueDate: string | Date;
-      status: string;
-      priority: string;
-      createdAt: string | Date;
-    }>
-  >(`SELECT id, startDate, dueDate, status, priority, createdAt FROM Task`);
+  const legacyRows = await prisma.task.findMany({
+    select: {
+      id: true,
+      startDate: true,
+      dueDate: true,
+      status: true,
+      priority: true,
+      createdAt: true,
+    },
+  });
 
   for (const row of legacyRows) {
     const createdAt = new Date(row.createdAt);
     const fallbackDueDate = Number.isNaN(createdAt.getTime())
       ? new Date()
       : new Date(Date.UTC(createdAt.getUTCFullYear(), createdAt.getUTCMonth(), createdAt.getUTCDate() + 7));
-    const dueDateRaw = typeof row.dueDate === "string" ? row.dueDate : row.dueDate.toISOString();
+    const dueDateRaw = row.dueDate instanceof Date ? row.dueDate.toISOString() : String(row.dueDate);
     const startDateRaw = row.startDate
-      ? (typeof row.startDate === "string" ? row.startDate : row.startDate.toISOString())
+      ? (row.startDate instanceof Date ? row.startDate.toISOString() : String(row.startDate))
       : null;
 
     const normalizedDueDate = dueDateRaw.trim().toUpperCase() === "TBD"
@@ -448,14 +448,15 @@ async function migrateLegacyTaskData() {
       ? (row.priority.toLowerCase() as Priority)
       : "medium";
 
-    await prisma.$executeRawUnsafe(
-      `UPDATE Task SET startDate = ?, dueDate = ?, status = ?, priority = ? WHERE id = ?`,
-      normalizedStartDate ? normalizedStartDate.toISOString() : null,
-      normalizedDueDate.toISOString(),
-      normalizedStatus,
-      normalizedPriority,
-      row.id,
-    );
+    await prisma.task.update({
+      where: { id: row.id },
+      data: {
+        startDate: normalizedStartDate,
+        dueDate: normalizedDueDate,
+        status: normalizedStatus,
+        priority: normalizedPriority,
+      },
+    });
   }
 }
 
@@ -1668,15 +1669,19 @@ app.use((_req, res) => {
   res.status(404).json({ message: "Not found" });
 });
 
-export async function start() {
+export async function initializeApiData() {
   await migrateLegacyTaskData();
   await ensureSeedData();
+}
+
+export async function start() {
+  await initializeApiData();
   app.listen(port, () => {
     console.log(`API running at http://localhost:${port}`);
   });
 }
 
-if (process.env.NODE_ENV !== "test") {
+if (process.env.NODE_ENV !== "test" && process.env.NEST_BOOTSTRAP !== "1") {
   start().catch((error) => {
     console.error("Failed to start API", error);
     process.exit(1);
